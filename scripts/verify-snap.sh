@@ -34,4 +34,12 @@ if grep -q '/snap-template-electron-.*\.tar$' <<<"$contents"; then
   exit 1
 fi
 
+launcher="$(unsquashfs -cat "$snap_file" command.sh)"
+for required_arg in --ozone-platform=x11 --disable-gpu; do
+  if ! grep -Eq -- "(^|[[:space:]])${required_arg}([[:space:]]|$)" <<<"$launcher"; then
+    echo "Erro: $required_arg não está no lançador de $snap_file." >&2
+    exit 1
+  fi
+done
+
 echo "Snap validado: $snap_file"
